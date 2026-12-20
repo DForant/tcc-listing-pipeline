@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thechucklecanvas.local/schemas/instructions.schema.json",
+  "title": "TCC Listing Pipeline Instructions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sku_meta", "seo_brief", "product_config"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "sku_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collection_code", "design_code"],
+      "properties": {
+        "collection_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2,5}$",
+          "description": "Short uppercase collection prefix (e.g., WOC)"
+        },
+        "design_code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2,8}$",
+          "description": "Short uppercase design slug (e.g., ANGLR)"
+        }
+      }
+    },
+    "seo_brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "design_name",
+        "product_category",
+        "target_audience",
+        "humor_angle",
+        "seed_keywords",
+        "digital_cross_link_url"
+      ],
+      "properties": {
+        "design_name": { "type": "string", "minLength": 2 },
+        "product_category": { "type": "string", "minLength": 2 },
+        "target_audience": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "humor_angle": { "type": "string", "minLength": 5 },
+        "seed_keywords": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        },
+        "digital_cross_link_url": {
+          "anyOf": [
+            { "type": "string", "format": "uri" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "product_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blank_key",
+        "etsy_shipping_profile",
+        "sizes",
+        "color_groups",
+        "styles"
+      ],
+      "properties": {
+        "blank_key": {
+          "type": "string",
+          "enum": ["gildan_64000"]
+        },
+        "etsy_shipping_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["S", "M", "L", "XL", "2XL", "3XL"]
+          }
+        },
+        "color_groups": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dark_garments", "light_garments"],
+          "properties": {
+            "dark_garments": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/colorCode" }
+            },
+            "light_garments": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/colorCode" }
+            }
+          }
+        },
+        "styles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "label",
+              "price_usd",
+              "2xl_upcharge_usd",
+              "print_areas"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{2,5}$"
+              },
+              "label": { "type": "string", "minLength": 2 },
+              "price_usd": { "type": "number", "exclusiveMinimum": 0 },
+              "2xl_upcharge_usd": { "type": "number", "minimum": 0 },
+              "print_areas": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "front": { "$ref": "#/$defs/printArea" },
+                  "back": { "$ref": "#/$defs/printArea" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "colorCode": {
+      "type": "string",
+      "enum": [
+        "BLK",
+        "WHT",
+        "DHEATH",
+        "NVY",
+        "SGRY",
+        "LBLUE",
+        "SND",
+        "NAT",
+        "FRST",
+        "RED",
+        "RBLUE"
+      ]
+    },
+    "printArea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["placement"],
+      "properties": {
+        "placement": {
+          "type": "string",
+          "enum": ["center_chest", "left_chest_pocket", "full_back"]
+        },
+        "dark_garments": {
+          "type": "string",
+          "pattern": "\\.png$"
+        },
+        "light_garments": {
+          "type": "string",
+          "pattern": "\\.png$"
+        }
+      }
+    }
+  }
+}
