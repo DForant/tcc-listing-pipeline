@@ -1,0 +1,24 @@
+{
+  "name": "tcc-listing-pipeline",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DForant/tcc-listing-pipeline.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/DForant/tcc-listing-pipeline/issues"
+  },
+  "homepage": "https://github.com/DForant/tcc-listing-pipeline#readme",
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
