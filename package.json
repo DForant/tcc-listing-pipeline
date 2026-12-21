@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "sync:catalog": "node src/scripts/syncPrintifyCatalog.js"
   },
   "repository": {
     "type": "git",
