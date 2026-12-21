@@ -1,0 +1,78 @@
+{
+  "$schema": "../schemas/instructions.schema.json",
+  "schema_version": "1.0",
+  "sku_meta": {
+    "collection_code": "WOC",
+    "design_code": "ANGLR"
+  },
+  "seo_brief": {
+    "design_name": "World's Okayest Angler",
+    "product_category": "Unisex Heavy Cotton Tee",
+    "target_audience": [
+      "fishermen",
+      "outdoor enthusiasts",
+      "dad humor fans"
+    ],
+    "humor_angle": "Self-deprecating fishing joke",
+    "seed_keywords": [
+      "funny fishing t-shirt",
+      "okayest angler gift",
+      "fisherman humor apparel"
+    ],
+    "digital_cross_link_url": "https://thechucklecanvas.com/products/worlds-okayest-angler"
+  },
+  "product_config": {
+    "blank_key": "gildan_64000",
+    "etsy_shipping_profile": "STANDARD_US_SHIPPING",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "color_groups": {
+      "dark_garments": [
+        "BLK",
+        "NVY"
+      ],
+      "light_garments": [
+        "SND",
+        "NAT"
+      ]
+    },
+    "styles": [
+      {
+        "code": "FRT",
+        "label": "Front Only",
+        "price_usd": 22.99,
+        "2xl_upcharge_usd": 2.50,
+        "print_areas": {
+          "front": {
+            "placement": "center_chest",
+            "dark_garments": "woc_anglr_front_dark.png",
+            "light_garments": "woc_anglr_front_light.png"
+          }
+        }
+      },
+      {
+        "code": "CLB",
+        "label": "Club Style",
+        "price_usd": 26.99,
+        "2xl_upcharge_usd": 3.00,
+        "print_areas": {
+          "front": {
+            "placement": "left_chest_pocket",
+            "dark_garments": "woc_anglr_pocket_dark.png",
+            "light_garments": "woc_anglr_pocket_light.png"
+          },
+          "back": {
+            "placement": "full_back",
+            "dark_garments": "woc_anglr_back_dark.png",
+            "light_garments": "woc_anglr_back_light.png"
+          }
+        }
+      }
+    ]
+  }
+}
