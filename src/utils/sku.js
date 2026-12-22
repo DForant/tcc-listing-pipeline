@@ -50,6 +50,7 @@ export function expandVariants(instructions) {
     throw new Error('Missing product_config in instructions');
   }
 
+  const blankKey = productConfig.blank_key;
   const styles = productConfig.styles || [];
   const colorGroups = productConfig.color_groups || productConfig.colorGroups || {};
   const sizes = productConfig.sizes || [];
@@ -62,9 +63,10 @@ export function expandVariants(instructions) {
     const styleCode = style.code;
     const styleLabel = style.label;
     const basePrice = typeof style.price_usd === 'number' ? style.price_usd : (style.priceUsd ?? 0);
-    const upcharge = typeof style['2xl_upcharge_usd'] === 'number'
+    const upcharge2xl = typeof style['2xl_upcharge_usd'] === 'number'
       ? style['2xl_upcharge_usd']
       : (style['2xlUpchargeUsd'] ?? 0);
+    const sizeUpcharges = style.size_upcharges_usd || style.sizeUpchargesUsd || {};
 
     for (const garmentGroup of garmentGroupKeys) {
       const colors = colorGroups[garmentGroup] || [];
@@ -83,19 +85,22 @@ export function expandVariants(instructions) {
           }
           seenSkus.add(sku);
 
-          const isUpchargeSize = size === '2XL' || size === '3XL';
-          const priceUsd = isUpchargeSize
-            ? Number((basePrice + upcharge).toFixed(2))
-            : Number(basePrice.toFixed(2));
+          let priceUsd = basePrice;
+          if (sizeUpcharges[size] !== undefined && typeof sizeUpcharges[size] === 'number') {
+            priceUsd = basePrice + sizeUpcharges[size];
+          } else if ((size === '2XL' || size === '3XL') && upcharge2xl > 0) {
+            priceUsd = basePrice + upcharge2xl;
+          }
 
           variants.push({
             sku,
+            blankKey,
             styleCode,
             styleLabel,
             colorCode,
             garmentGroup,
             size,
-            priceUsd
+            priceUsd: Number(priceUsd.toFixed(2))
           });
 
           if (variants.length > 400) {

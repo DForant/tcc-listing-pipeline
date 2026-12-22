@@ -8,6 +8,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templatePath = path.join(__dirname, '../templates/instructions.template.json');
 const templateData = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
 
+const mugTemplatePath = path.join(__dirname, '../templates/instructions.mug.template.json');
+const mugTemplateData = JSON.parse(fs.readFileSync(mugTemplatePath, 'utf8'));
+
 describe('buildSku', () => {
   it('formats standard uppercase SKU [COL]-[SLUG]-[STY]-[CLR]-[SZ]', () => {
     const sku = buildSku({
@@ -52,7 +55,6 @@ describe('buildSku', () => {
         designCode: 'ANGLR',
         styleCode: 'CLB',
         colorCode: 'SND'
-        // size missing
       })
     ).toThrow(/SKU segment "size" is required/);
 
@@ -93,11 +95,14 @@ describe('buildSku', () => {
 });
 
 describe('expandVariants', () => {
-  it('accurately expands template variants with correct pricing and upcharges', () => {
+  it('accurately expands template variants with correct pricing, blankKey, and upcharges', () => {
     const variants = expandVariants(templateData);
 
     // 2 styles * 4 colors (2 dark + 2 light) * 5 sizes = 40 variants
     expect(variants).toHaveLength(40);
+
+    // Check blankKey included
+    expect(variants[0].blankKey).toBe('gildan_64000');
 
     // Check standard price on FRT (Front Only)
     const frtMedium = variants.find(v => v.sku === 'WOC-ANGLR-FRT-BLK-M');
@@ -133,6 +138,34 @@ describe('expandVariants', () => {
     expect(frt3XL.priceUsd).toBe(25.49);
   });
 
+  it('expands ceramic_mug template with 11OZ base price and 15OZ size_upcharges_usd', () => {
+    const variants = expandVariants(mugTemplateData);
+    expect(variants).toHaveLength(2);
+    expect(variants[0].blankKey).toBe('ceramic_mug');
+
+    const mug11oz = variants.find(v => v.size === '11OZ');
+    expect(mug11oz).toBeDefined();
+    expect(mug11oz.priceUsd).toBe(16.99);
+    expect(mug11oz.sku).toBe('WOC-MUG01-WRP-WHT-11OZ');
+
+    const mug15oz = variants.find(v => v.size === '15OZ');
+    expect(mug15oz).toBeDefined();
+    expect(mug15oz.priceUsd).toBe(19.99); // 16.99 + 3.00
+    expect(mug15oz.sku).toBe('WOC-MUG01-WRP-WHT-15OZ');
+  });
+
+  it('takes size_upcharges_usd precedence over 2xl_upcharge_usd when both are present', () => {
+    const instructions = JSON.parse(JSON.stringify(templateData));
+    instructions.product_config.styles[0]['2xl_upcharge_usd'] = 2.50;
+    instructions.product_config.styles[0].size_upcharges_usd = { '2XL': 5.00 };
+
+    const variants = expandVariants(instructions);
+    const frt2XL = variants.find(v => v.sku === 'WOC-ANGLR-FRT-BLK-2XL');
+    expect(frt2XL).toBeDefined();
+    // base 22.99 + 5.00 (size_upcharges_usd precedence) = 27.99
+    expect(frt2XL.priceUsd).toBe(27.99);
+  });
+
   it('throws an error if duplicate SKUs are generated', () => {
     const instructions = JSON.parse(JSON.stringify(templateData));
     instructions.product_config.sizes.push('S'); // Duplicate size 'S'
@@ -142,8 +175,6 @@ describe('expandVariants', () => {
 
   it('throws an error if total variants exceed Etsy 400 cap', () => {
     const instructions = JSON.parse(JSON.stringify(templateData));
-    // Generate enough combinations to exceed 400
-    // 5 styles * 10 colors * 9 sizes = 450 combinations
     instructions.product_config.styles = [
       { code: 'S1', label: 'Style 1', price_usd: 20, '2xl_upcharge_usd': 2 },
       { code: 'S2', label: 'Style 2', price_usd: 20, '2xl_upcharge_usd': 2 },
