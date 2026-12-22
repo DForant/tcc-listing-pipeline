@@ -2,12 +2,7 @@ name: AI Issue Resolver (Staging Batch)
 
 on:
   issues:
-    types: [opened, labeled]
-
-# Queue runs sequentially so multiple issues don't collide on ai-staging
-concurrency:
-  group: ai-staging-branch
-  cancel-in-progress: false
+    types: [labeled]
 
 env:
   TARGET_BRANCH: ai-staging
@@ -18,8 +13,13 @@ permissions:
 
 jobs:
   resolve-issue:
-    if: contains(github.event.issue.labels.*.name, 'ai-task') && github.event.issue.author_association == 'OWNER'
+    if: github.event.label.name == 'ai-task' && github.event.issue.author_association == 'OWNER'
     runs-on: ubuntu-latest
+
+    # Queue runs sequentially so multiple issues don't collide on ai-staging
+    concurrency:
+      group: ai-staging-branch
+      cancel-in-progress: false
 
     steps:
       - name: Debug Event Payload
