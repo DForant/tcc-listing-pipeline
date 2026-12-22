@@ -1,0 +1,29 @@
+{
+  "gildan_64000": {
+    "category": "apparel",
+    "label": "Gildan 64000 Softstyle T-Shirt",
+    "blueprint_id": 145,
+    "default_print_provider_id": null,
+    "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+    "colors": ["BLK", "WHT", "DHEATH", "NVY", "SGRY", "LBLUE", "SND", "NAT", "FRST", "RED", "RBLUE"],
+    "placements": ["center_chest", "left_chest_pocket", "full_back"]
+  },
+  "gildan_18000": {
+    "category": "apparel",
+    "label": "Gildan 18000 Heavy Blend Crewneck Sweatshirt",
+    "blueprint_id": 49,
+    "default_print_provider_id": null,
+    "sizes": ["S", "M", "L", "XL", "2XL", "3XL"],
+    "colors": ["BLK", "WHT", "DHEATH", "NVY", "SGRY", "SND", "FRST", "RED", "RBLUE"],
+    "placements": ["center_chest", "left_chest_pocket", "full_back"]
+  },
+  "ceramic_mug": {
+    "category": "drinkware",
+    "label": "Accent/White Ceramic Mug (11oz & 15oz)",
+    "blueprint_id": 68,
+    "default_print_provider_id": null,
+    "sizes": ["11OZ", "15OZ"],
+    "colors": ["WHT", "BLK"],
+    "placements": ["wrap", "front_side", "back_side"]
+  }
+}
