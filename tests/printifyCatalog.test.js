@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildCatalogMap, COLOR_NAME_MAP, PLACEMENT_PRESETS } from '../src/utils/printifyCatalog.js';
+import { buildCatalogMap, buildMultiBlankCatalogMap, COLOR_NAME_MAP, PLACEMENT_PRESETS } from '../src/utils/printifyCatalog.js';
 
 describe('printifyCatalog utils', () => {
   describe('PLACEMENT_PRESETS', () => {
@@ -22,6 +22,18 @@ describe('printifyCatalog utils', () => {
       expect(lcp.scale).toBeGreaterThan(0);
       expect(lcp.sourceCanvas).toBeDefined();
       expect(lcp.emblem).toBeDefined();
+    });
+
+    it('defines drinkware presets wrap, front_side, and back_side correctly', () => {
+      expect(PLACEMENT_PRESETS.wrap).toBeDefined();
+      expect(PLACEMENT_PRESETS.wrap.x).toBe(0.5);
+      expect(PLACEMENT_PRESETS.wrap.scale).toBe(1.0);
+
+      expect(PLACEMENT_PRESETS.front_side).toBeDefined();
+      expect(PLACEMENT_PRESETS.front_side.x).toBe(0.25);
+
+      expect(PLACEMENT_PRESETS.back_side).toBeDefined();
+      expect(PLACEMENT_PRESETS.back_side.x).toBe(0.75);
     });
   });
 
@@ -55,6 +67,35 @@ describe('printifyCatalog utils', () => {
       });
     });
 
+    it('normalizes drinkware size variants (e.g. "11oz", "15oz") to 11OZ and 15OZ', () => {
+      const mockVariants = [
+        { id: 301, options: { color: 'White', size: '11oz' } },
+        { id: 302, options: { color: 'White', size: '15 oz' } },
+        { id: 303, options: { color: 'Black', size: '11oz' } },
+        { id: 304, options: { color: 'Black', size: '15OZ' } }
+      ];
+
+      const requiredColors = ['WHT', 'BLK'];
+      const requiredSizes = ['11OZ', '15OZ'];
+
+      const map = buildCatalogMap({
+        variants: mockVariants,
+        requiredColors,
+        requiredSizes
+      });
+
+      expect(map).toEqual({
+        WHT: {
+          '11OZ': 301,
+          '15OZ': 302
+        },
+        BLK: {
+          '11OZ': 303,
+          '15OZ': 304
+        }
+      });
+    });
+
     it('throws an error naming unmapped color/size combinations', () => {
       const mockVariants = [
         { id: 101, options: { color: 'Black', size: 'S' } }
@@ -70,6 +111,41 @@ describe('printifyCatalog utils', () => {
           requiredSizes
         })
       ).toThrow(/Missing required Printify variant IDs for color\/size combinations: BLK\/M, WHT\/S, WHT\/M/);
+    });
+  });
+
+  describe('buildMultiBlankCatalogMap', () => {
+    it('outputs a structured blanks map containing both gildan_64000 and ceramic_mug with placement presets', () => {
+      const blankEntries = {
+        gildan_64000: {
+          blueprint_id: 145,
+          print_provider_id: 1,
+          variants: { BLK: { S: 101 } },
+          placements: ['center_chest', 'full_back']
+        },
+        ceramic_mug: {
+          blueprint_id: 68,
+          print_provider_id: 2,
+          variants: { WHT: { '11OZ': 501 } },
+          placements: ['wrap', 'front_side', 'back_side']
+        }
+      };
+
+      const multiMap = buildMultiBlankCatalogMap(blankEntries);
+
+      expect(multiMap.schema_version).toBe('1.0');
+      expect(multiMap.blanks).toBeDefined();
+      expect(multiMap.blanks.gildan_64000).toBeDefined();
+      expect(multiMap.blanks.gildan_64000.blueprint_id).toBe(145);
+      expect(multiMap.blanks.gildan_64000.print_provider_id).toBe(1);
+      expect(multiMap.blanks.gildan_64000.placements.center_chest).toEqual(PLACEMENT_PRESETS.center_chest);
+
+      expect(multiMap.blanks.ceramic_mug).toBeDefined();
+      expect(multiMap.blanks.ceramic_mug.blueprint_id).toBe(68);
+      expect(multiMap.blanks.ceramic_mug.print_provider_id).toBe(2);
+      expect(multiMap.blanks.ceramic_mug.placements.wrap).toEqual(PLACEMENT_PRESETS.wrap);
+      expect(multiMap.blanks.ceramic_mug.placements.front_side).toEqual(PLACEMENT_PRESETS.front_side);
+      expect(multiMap.blanks.ceramic_mug.placements.back_side).toEqual(PLACEMENT_PRESETS.back_side);
     });
   });
 });

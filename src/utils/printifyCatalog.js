@@ -1,3 +1,5 @@
+import { getAllBlankKeys, getBlankConfig } from './blankRegistry.js';
+
 export const COLOR_NAME_MAP = {
   BLK: 'Black',
   WHT: 'White',
@@ -32,6 +34,24 @@ export const PLACEMENT_PRESETS = {
     angle: 0,
     sourceCanvas: { width: 4500, height: 5400 },
     emblem: { width: 1095, height: 1095, x: 2850, y: 624 }
+  },
+  wrap: {
+    x: 0.5,
+    y: 0.5,
+    scale: 1.0,
+    angle: 0
+  },
+  front_side: {
+    x: 0.25,
+    y: 0.5,
+    scale: 0.45,
+    angle: 0
+  },
+  back_side: {
+    x: 0.75,
+    y: 0.5,
+    scale: 0.45,
+    angle: 0
   }
 };
 
@@ -59,7 +79,17 @@ export function buildCatalogMap({ variants, requiredColors, requiredSizes }) {
   for (const v of variants) {
     if (!v || !v.options) continue;
     const printifyColorTitle = String(v.options.color || '').trim().toLowerCase();
-    const printifySize = String(v.options.size || '').trim().toUpperCase();
+    let rawSize = String(v.options.size || '').trim().toUpperCase();
+    
+    // Normalize drinkware / apparel sizes if needed
+    let printifySize = rawSize;
+    if (rawSize === '11OZ' || rawSize === '11 OZ' || rawSize === '11-OZ' || rawSize === '11OUNCES' || rawSize === '11 OZ.') {
+      printifySize = '11OZ';
+    } else if (rawSize === '15OZ' || rawSize === '15 OZ' || rawSize === '15-OZ' || rawSize === '15OUNCES' || rawSize === '15 OZ.') {
+      printifySize = '15OZ';
+    } else {
+      printifySize = rawSize.replace(/\s+/g, '');
+    }
 
     const colorCode = titleToCode[printifyColorTitle];
     if (colorCode && printifySize && v.id) {
@@ -90,4 +120,41 @@ export function buildCatalogMap({ variants, requiredColors, requiredSizes }) {
   }
 
   return result;
+}
+
+/**
+ * Builds a unified multi-blank catalog map containing schema version, blanks variants, and placement presets.
+ */
+export function buildMultiBlankCatalogMap(blankEntries) {
+  if (!blankEntries || typeof blankEntries !== 'object') {
+    throw new Error('blankEntries must be a valid object');
+  }
+
+  const blanksResult = {};
+
+  for (const [blankKey, config] of Object.entries(blankEntries)) {
+    const blueprintId = config.blueprint_id;
+    const printProviderId = config.print_provider_id;
+    const variants = config.variants || {};
+    const placementsList = config.placements || [];
+
+    const placementsObj = {};
+    for (const pKey of placementsList) {
+      if (PLACEMENT_PRESETS[pKey]) {
+        placementsObj[pKey] = PLACEMENT_PRESETS[pKey];
+      }
+    }
+
+    blanksResult[blankKey] = {
+      blueprint_id: blueprintId,
+      print_provider_id: printProviderId,
+      variants,
+      placements: placementsObj
+    };
+  }
+
+  return {
+    schema_version: "1.0",
+    blanks: blanksResult
+  };
 }
