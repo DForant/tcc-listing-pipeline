@@ -1,0 +1,52 @@
+{
+  "$schema": "../schemas/instructions.schema.json",
+  "schema_version": "1.0",
+  "sku_meta": {
+    "collection_code": "WOC",
+    "design_code": "MUG01"
+  },
+  "seo_brief": {
+    "design_name": "World's Okayest Mug",
+    "product_category": "Accent Ceramic Mug",
+    "target_audience": [
+      "coffee drinkers",
+      "office workers"
+    ],
+    "humor_angle": "Self-deprecating morning coffee joke",
+    "seed_keywords": [
+      "funny coffee mug",
+      "okayest coworker gift"
+    ],
+    "digital_cross_link_url": "https://thechucklecanvas.com/products/worlds-okayest-mug"
+  },
+  "product_config": {
+    "blank_key": "ceramic_mug",
+    "etsy_shipping_profile": "STANDARD_US_SHIPPING",
+    "sizes": [
+      "11OZ",
+      "15OZ"
+    ],
+    "color_groups": {
+      "dark_garments": [],
+      "light_garments": [
+        "WHT"
+      ]
+    },
+    "styles": [
+      {
+        "code": "WRP",
+        "label": "Wrap Around",
+        "price_usd": 16.99,
+        "size_upcharges_usd": {
+          "15OZ": 3.00
+        },
+        "print_areas": {
+          "wrap": {
+            "placement": "wrap",
+            "light_garments": "woc_mug_wrap_light.png"
+          }
+        }
+      }
+    ]
+  }
+}
